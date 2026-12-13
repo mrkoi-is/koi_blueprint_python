@@ -2,15 +2,21 @@ from collections.abc import Generator
 
 from fastapi import FastAPI, Request
 from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import settings
+from app.core.db import observed_pool
 from app.core.uow import SqlAlchemyUnitOfWork
 
 
 def init_database(app: FastAPI) -> None:
-    engine = create_engine(settings.database_url)
+    recorder = getattr(app.state, "performance", None)
+    url = make_url(settings.database_url)
+    if recorder is not None and url.get_backend_name() in ("postgresql", "mysql"):
+        engine = create_engine(url, poolclass=observed_pool(recorder))
+    else:
+        engine = create_engine(url)
     app.state.db_engine = engine
     app.state.session_factory = sessionmaker(
         bind=engine,

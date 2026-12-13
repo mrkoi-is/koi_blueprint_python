@@ -13,6 +13,8 @@ default_flow:
   - "modify project files"
   - "run validation commands"
 routing:
+  - skill: "performance-review"
+    keywords: ["performance", "latency", "profiling", "性能", "卡顿", "越用越慢", "内存增长"]
   - skill: "server-init"
     keywords: ["new project", "bootstrap", "skeleton", "init service", "server init", "初始化新项目", "bootstrap 项目", "从 skeleton 初始化"]
   - skill: "add-domain-module"
@@ -46,6 +48,15 @@ routing:
   - skill: "rate-limit-setup"
     keywords: ["rate limit", "429", "slowapi", "限流", "节流"]
 skills:
+  - id: "performance-review"
+    entry: ".agent/skills/performance-review/SKILL.md"
+    description: "定位卡顿、响应慢、内存增长和吞吐退化，检查真实负载、根因、性能基线与回退。"
+    path: ".agent/skills/performance-review"
+    display_name: "性能诊断"
+    resources:
+      references: []
+      scripts: []
+      assets: []
   - id: "add-background-task"
     path: ".agent/skills/add-background-task"
     entry: ".agent/skills/add-background-task/SKILL.md"

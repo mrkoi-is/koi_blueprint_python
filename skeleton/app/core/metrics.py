@@ -23,6 +23,8 @@ def setup_metrics(app: FastAPI) -> None:
     - 活跃请求数
     - 请求/响应体大小
     """
+    if getattr(app.state, "koi_metrics_installed", False):
+        return
     try:
         from prometheus_fastapi_instrumentator import Instrumentator  # type: ignore[import-untyped]
 
@@ -34,6 +36,7 @@ def setup_metrics(app: FastAPI) -> None:
             inprogress_name="http_requests_inprogress",
             inprogress_labels=True,
         ).instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
+        app.state.koi_metrics_installed = True
     except ImportError:
         import structlog
 

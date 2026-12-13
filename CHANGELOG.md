@@ -8,6 +8,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+- 新增请求与数据库阶段计时、任务预算、本地快照和固定节奏验证。入口超窗阻塞通过，通道耗尽计入失败。
+
 ## [0.2.0] - 2026-03-22
 
 ### Added

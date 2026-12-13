@@ -38,3 +38,5 @@ postgres_data/
 # Local temp
 .tmp/
 tmp/
+# 本地诊断数据库
+.koi-runtime/

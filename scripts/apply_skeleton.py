@@ -6,6 +6,7 @@
 """
 import argparse
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -31,7 +32,19 @@ AI_ASSET_DOCS = [
 ]
 
 # 复制时全局跳过的文件和目录名
-SKIP_NAMES = {"__pycache__", ".DS_Store"}
+SKIP_NAMES = {
+    "__pycache__",
+    ".DS_Store",
+    ".venv",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".env",
+    ".coverage",
+    "htmlcov",
+    "build",
+    "dist",
+}
 SKIP_SUFFIXES = {".pyc"}
 
 
@@ -52,7 +65,7 @@ def _copy_tree(
     skipped = 0
 
     for src_path in sorted(src_base.rglob("*")):
-        if _should_skip(src_path):
+        if _should_skip(src_path.relative_to(src_base)):
             continue
 
         rel = src_path.relative_to(src_base)
@@ -136,7 +149,7 @@ def apply_skeleton(
             if src_dir.is_dir():
                 # 复制到 target/<dir_name>/
                 for src_path in sorted(src_dir.rglob("*")):
-                    if _should_skip(src_path):
+                    if _should_skip(src_path.relative_to(src_dir)):
                         continue
                     rel = Path(dir_name) / src_path.relative_to(src_dir)
                     dst_path = target / rel
@@ -168,6 +181,13 @@ def apply_skeleton(
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["--performance-upgrade"]:
+        result = subprocess.run(
+            [sys.executable, "-B", str(SKELETON_DIR / "scripts/performance/migrate.py"), *sys.argv[2:]],
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+        raise SystemExit(result.returncode)
     parser = argparse.ArgumentParser(description="将 Koi skeleton 和 AI 工具链资产应用到目标项目")
     parser.add_argument("target", type=Path, help="目标项目根目录")
     parser.add_argument("--overwrite", action="store_true", help="覆盖已存在的文件")

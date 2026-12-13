@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,6 +16,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Koi Service"
     debug: bool = False
+    performance_history: Path = Path(".koi-runtime/performance.sqlite3")
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/koi_service"
     jwt_secret: SecretStr = SecretStr(_DEFAULT_JWT_SECRET)
     redis_url: str = "redis://localhost:6379/0"

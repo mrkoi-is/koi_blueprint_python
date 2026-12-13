@@ -51,3 +51,7 @@
 ## Cursor
 
 本仓库包含 `.cursor/rules/`，用于在 Cursor 中提示加载上述 Skill；与 `AGENTS.md` 内容互补，不重复维护 Skill 正文。
+
+## 性能诊断入口
+
+卡顿、延迟、内存增长或回归验证时读取 `.agent/skills/performance-review/SKILL.md`。本地脚本和平台测量分别判定。

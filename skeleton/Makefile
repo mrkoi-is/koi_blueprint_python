@@ -15,7 +15,14 @@ format:     ## 运行 Ruff 格式化
 typecheck:  ## 运行 pyright 类型检查
 	uv run pyright
 
-test:       ## 运行全部测试
+.PHONY: performance service-load
+service-load: ## 离线固定到达率，记录发出延迟和响应分位数
+	APP_DEBUG=true uv run python -B -m scripts.service_load --rounds 3
+
+performance: ## 本地性能检查和负载夹具
+	uv run python -B scripts/performance/check.py
+
+test: performance       ## 运行全部测试
 	uv run pytest
 
 test-unit:  ## 仅运行单元测试
@@ -36,3 +43,8 @@ up:         ## 启动本地基础设施 (PostgreSQL + Redis)
 
 down:       ## 停止本地基础设施
 	docker compose down
+
+.PHONY: service-load-isolated
+service-load-isolated: ## 双进程严格测量，必须指定未存在的 OUT，禁止覆盖已有原始记录
+	@test -n "$(OUT)"
+	APP_DEBUG=true uv run python -B -m scripts.paced_load . "$(OUT)"
